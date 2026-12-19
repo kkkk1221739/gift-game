@@ -9,98 +9,116 @@
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --primary: #3b82f6;
-      --accent: #f59e0b;
-      --danger: #ef4444;
-      --success: #10b981;
-      --border: #334155;
+      --bg: #fffaf0;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #15803d;   /* 聖誕松綠 */
+      --accent: #d97706;    /* 暖金 */
+      --danger: #dc2626;    /* 聖誕紅 */
+      --success: #059669;   /* 翠綠 */
+      --border: #f3e8d2;    /* 暖米邊框 */
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Microsoft JhengHei", sans-serif; }
     body {
       margin: 0; padding: 16px;
-      background: var(--bg); color: var(--text);
+      color: var(--text);
       min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+      /* 明亮聖誕漸層 + 淡淡雪花圓點 */
+      background-color: #fffaf0;
+      background-image:
+        radial-gradient(rgba(220, 38, 38, 0.08) 1.5px, transparent 1.5px),
+        radial-gradient(rgba(21, 128, 61, 0.08) 1.5px, transparent 1.5px),
+        linear-gradient(135deg, #fffdf7 0%, #fef2f2 45%, #ecfdf5 100%);
+      background-size: 48px 48px, 64px 64px, 100% 100%;
+      background-position: 0 0, 24px 24px, 0 0;
     }
     .container { width: 100%; max-width: 1120px; }
     .status-bar {
-      width: 100%; padding: 8px 14px; border-radius: 8px; margin-bottom: 16px;
-      font-size: 14px; text-align: center; background: #064e3b; color: #a7f3d0;
+      width: 100%; padding: 8px 14px; border-radius: 10px; margin-bottom: 16px;
+      font-size: 14px; text-align: center; font-weight: 600;
+      background: #dcfce7; color: #166534; border: 1px solid #86efac;
     }
-    .status-bar.error { background: #7f1d1d; color: #fecaca; }
+    .status-bar.error { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
     .card {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 20px; margin-bottom: 16px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      border-radius: 18px; padding: 20px; margin-bottom: 16px;
+      box-shadow: 0 10px 28px rgba(180, 83, 9, 0.08);
     }
-    h1, h2, h3 { margin-top: 0; }
+    h1, h2, h3 { margin-top: 0; color: #991b1b; }
     .row { display: flex; gap: 16px; flex-wrap: wrap; }
     .col { flex: 1; min-width: 300px; }
     button {
       background: var(--primary); color: #fff; border: none;
       padding: 12px 18px; border-radius: 10px; font-size: 15px; font-weight: bold;
       cursor: pointer; transition: 0.15s;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.08);
     }
-    button:hover:not(:disabled) { filter: brightness(1.1); }
-    button:disabled { background: #475569; color: #94a3b8; cursor: not-allowed; }
+    button:hover:not(:disabled) { filter: brightness(1.07); transform: translateY(-1px); }
+    button:disabled { background: #cbd5e1; color: #64748b; cursor: not-allowed; box-shadow: none; }
     button.success { background: var(--success); }
-    button.accent { background: var(--accent); color: #111827; }
+    button.accent { background: var(--accent); color: #fff; }
     button.danger { background: var(--danger); }
     button.small { padding: 7px 11px; font-size: 13px; }
     input[type="text"], textarea, select {
       width: 100%; padding: 9px 12px; border-radius: 8px;
-      border: 1px solid var(--border); background: #0f172a; color: var(--text);
+      border: 1px solid #e5d5b5; background: #fffdf9; color: var(--text);
       font-size: 14px;
+    }
+    input[type="text"]:focus, textarea:focus, select:focus {
+      outline: 2px solid rgba(21, 128, 61, 0.35);
+      border-color: var(--primary);
     }
     textarea { min-height: 76px; resize: vertical; }
     input[type="checkbox"] {
-      width: 19px; height: 19px; cursor: pointer; accent-color: var(--success);
+      width: 19px; height: 19px; cursor: pointer; accent-color: var(--danger);
     }
     table { width: 100%; border-collapse: collapse; margin-top: 10px; }
     th, td {
-      padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle;
+      padding: 9px 8px; border-bottom: 1px solid #f1e6d2; text-align: left; vertical-align: middle;
     }
-    th { color: var(--muted); font-size: 13px; }
+    th { color: #78350f; font-size: 13px; background: #fef9ee; }
     .center { text-align: center; }
 
-    /* 投影幕大看板 */
+    /* 投影幕大看板（明亮聖誕卡片） */
     .stage-box {
-      text-align: center; padding: 34px 20px; border-radius: 16px;
-      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-      border: 2px solid var(--border);
+      text-align: center; padding: 40px 20px; border-radius: 20px;
+      background: linear-gradient(135deg, #ffffff 0%, #fff7ed 60%, #fef2f2 100%);
+      border: 3px solid #fca5a5;
+      box-shadow: 0 14px 32px rgba(220, 38, 38, 0.12);
     }
-    .big-name { font-size: 52px; font-weight: 800; color: var(--accent); margin: 10px 0; }
+    .big-name { font-size: 62px; font-weight: 800; color: #b91c1c; margin: 12px 0; }
     .timer-badge {
-      display: inline-block; font-size: 42px; font-weight: 800;
-      padding: 10px 28px; border-radius: 999px;
-      background: rgba(239, 68, 68, 0.2); border: 2px solid var(--danger); color: #fca5a5;
-      margin: 14px 0;
+      display: inline-block; font-size: 48px; font-weight: 800;
+      padding: 12px 34px; border-radius: 999px;
+      background: #fee2e2; border: 3px solid #dc2626; color: #b91c1c;
+      margin: 16px 0;
     }
     .hint-box {
-      margin-top: 18px; padding: 26px; border-radius: 16px;
-      background: rgba(16, 185, 129, 0.15); border: 2px solid var(--success);
-      font-size: 34px; font-weight: bold; color: #6ee7b7; line-height: 1.4;
+      margin-top: 18px; padding: 28px; border-radius: 16px;
+      background: #ecfdf5; border: 3px solid #059669;
+      font-size: 38px; font-weight: bold; color: #065f46; line-height: 1.4;
     }
     .waiting-box {
-      margin-top: 18px; padding: 24px; border-radius: 16px;
-      background: rgba(59, 130, 246, 0.12); border: 2px dashed var(--primary);
-      font-size: 24px; color: #93c5fd;
+      margin-top: 18px; padding: 26px; border-radius: 16px;
+      background: #fffbeb; border: 2px dashed #d97706;
+      font-size: 30px; font-weight: bold; color: #92400e;
     }
-    .next-player-banner { margin-top: 16px; font-size: 18px; color: var(--muted); }
-    .qr-wrapper { background: #fff; padding: 12px; border-radius: 12px; display: inline-block; }
+    .next-player-banner { margin-top: 18px; font-size: 20px; color: var(--muted); }
+    .qr-wrapper {
+      background: #fff; padding: 12px; border-radius: 12px; display: inline-block;
+      border: 2px solid #f3e8d2;
+    }
     .hidden { display: none !important; }
     .badge {
       display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: bold;
     }
-    .badge-order { background: var(--primary); color: #fff; }
-    .badge-absent { background: #64748b; color: #e2e8f0; }
-    .badge-used { background: #065f46; color: #a7f3d0; }
-    .badge-free { background: #334155; color: #cbd5e1; }
+    .badge-order { background: #15803d; color: #fff; }
+    .badge-absent { background: #e5e7eb; color: #4b5563; }
+    .badge-used { background: #dcfce7; color: #166534; }
+    .badge-free { background: #fef3c7; color: #92400e; }
     .inline-form { display: flex; gap: 8px; margin-top: 10px; }
-    .stats { font-size: 13px; color: var(--muted); }
+    .stats { font-size: 13px; color: var(--muted); font-weight: normal; }
   </style>
 </head>
 <body>
@@ -112,7 +130,7 @@
       <div class="row" style="align-items: center; justify-content: space-between; margin-bottom: 12px;">
         <h1 style="margin: 0;">🎄 交換禮物即時互動系統（匿名提示版）</h1>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <button class="small" onclick="toggleConfig()">⚙️ 展開 / 收合設定</button>
+          <button class="small" style="background:#4b5563;" onclick="toggleConfig()">⚙️ 展開 / 收合設定</button>
           <button class="small accent" onclick="shuffleAndStart()">🔀 隨機洗牌並開始</button>
           <button class="small danger" onclick="resetGameRound()">↺ 重置回合</button>
         </div>
@@ -121,52 +139,54 @@
       <!-- 投影主舞台 -->
       <div class="card stage-box" id="stageCard">
         <div id="stageIdle">
-          <h2>準備開始交換禮物！</h2>
+          <h2 style="font-size: 32px;">🎁 準備開始交換禮物！</h2>
           <p style="color: var(--muted); font-size: 18px;">
             請先在下方建立「人員名單」與「匿名提示池」，參與者掃碼後只需選擇自己的名字。
           </p>
         </div>
 
         <div id="stageActive" class="hidden">
-          <div style="font-size: 20px; color: var(--muted);">
+          <div style="font-size: 22px; color: var(--muted); font-weight: 600;">
             目前回合：<span id="roundProgress">1 / 1</span>
           </div>
           <div class="big-name" id="currentDrawerName">—</div>
-          <div id="drawerStatusTag" class="badge badge-absent hidden">未到場（直接開放搶答）</div>
+          <div id="drawerStatusTag" class="badge badge-absent hidden">未到場（直接開放搶提示）</div>
 
           <div id="phaseCounting" class="hidden">
-            <div class="waiting-box">🤫 等待抽取人看手機回答中...（15秒優先答題時間）</div>
+            <div class="waiting-box">
+              🎯 優先答題中，大家準備搶提示！
+            </div>
             <div class="timer-badge" id="hostTimer">15</div>
             <div>
-              <button class="small accent" onclick="forceRevealHint()">⏭️ 提早公布提示給大家搶答</button>
+              <button class="small accent" onclick="forceRevealHint()">⏭️ 提早公布提示搶答</button>
             </div>
           </div>
 
           <div id="phaseRevealed" class="hidden">
-            <div style="color: #6ee7b7; font-size: 18px; font-weight: bold;">🔥 開放全員搶答！本回合匿名提示：</div>
+            <div style="color: #059669; font-size: 24px; font-weight: bold;">🔥 搶提示開始！本回合提示：</div>
             <div class="hint-box" id="hostHintText">—</div>
           </div>
 
           <div id="phaseNoHint" class="hidden">
-            <div class="waiting-box" style="border-color: var(--accent); color: #fcd34d;">
+            <div class="waiting-box" style="border-color: #d97706; color: #92400e;">
               ⚠️ 此回合無可用提示（或提示池已抽完），請直接點擊下一位！
             </div>
           </div>
 
-          <div style="margin-top: 26px; display: flex; justify-content: center; gap: 16px;">
-            <button id="btnNextTurn" class="success" style="font-size: 20px; padding: 14px 32px;" onclick="nextTurn()">
+          <div style="margin-top: 28px; display: flex; justify-content: center; gap: 16px;">
+            <button id="btnNextTurn" class="success" style="font-size: 22px; padding: 14px 36px;" onclick="nextTurn()">
               ➡️ 下一位
             </button>
           </div>
 
           <div class="next-player-banner">
-            下一回合抽取人：<strong id="nextDrawerName" style="color: #fff;">—</strong>
+            下一回合抽取人：<strong id="nextDrawerName" style="color: #991b1b;">—</strong>
           </div>
         </div>
 
         <div id="stageFinished" class="hidden">
           <div class="big-name">🎉 所有回合已完成！</div>
-          <p style="font-size: 18px; color: var(--muted);">祝大家交換禮物愉快！</p>
+          <p style="font-size: 20px; color: var(--muted);">祝大家聖誕快樂、交換禮物愉快！</p>
           <button class="accent" onclick="shuffleAndStart()">🔄 重新洗牌再玩一次</button>
         </div>
       </div>
@@ -189,7 +209,7 @@
             <div class="card">
               <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
                 <h3 style="margin: 0;">👥 人員名單 <span class="stats" id="participantStats"></span></h3>
-                <button class="small" style="background:#334155;" onclick="toggleBulkBox('bulkPeopleBox')">批次貼上名單</button>
+                <button class="small" style="background:#6b7280;" onclick="toggleBulkBox('bulkPeopleBox')">批次貼上名單</button>
               </div>
 
               <div class="inline-form">
@@ -224,11 +244,11 @@
         <div class="card">
           <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
             <div>
-              <h3 style="margin: 0;">🕵️ 匿名提示池（與人員分離，洗牌時隨機抽配） <span class="stats" id="hintStats"></span></h3>
+              <h3 style="margin: 0;">🕵️ 匿名提示池（與人員分離，亂數抽配） <span class="stats" id="hintStats"></span></h3>
             </div>
             <div style="display: flex; gap: 8px;">
-              <button class="small" style="background:#334155;" onclick="toggleBulkBox('bulkHintsBox')">批次貼上提示</button>
-              <button class="small" style="background:#475569;" onclick="resetHintUsage()">清除已抽標記</button>
+              <button class="small" style="background:#6b7280;" onclick="toggleBulkBox('bulkHintsBox')">批次貼上提示</button>
+              <button class="small" style="background:#d97706;" onclick="resetHintUsage()">清除已抽標記</button>
             </div>
           </div>
 
@@ -274,10 +294,10 @@
 
         <div id="playerActiveArea" class="hidden">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-            <span style="font-size: 18px;">你好，<strong id="myNameDisplay" style="color: var(--accent);"></strong></span>
-            <button class="small" style="background: #475569;" onclick="resetIdentity()">重新選名</button>
+            <span style="font-size: 18px;">你好，<strong id="myNameDisplay" style="color: #b91c1c;"></strong></span>
+            <button class="small" style="background: #6b7280;" onclick="resetIdentity()">重新選名</button>
           </div>
-          <div style="padding: 12px; background: #0f172a; border-radius: 10px; margin-bottom: 16px;">
+          <div style="padding: 12px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; margin-bottom: 16px;">
             你的抽取順序：
             <span id="myOrderDisplay" class="badge badge-order" style="font-size: 18px; margin-left: 6px;">尚未分配</span>
           </div>
@@ -293,19 +313,17 @@
   </div>
 
   <script>
-    // =========================================================================
-    // ⚠️ 請將下方 firebaseConfig 替換為你的 Firebase 專案設定值
-    // =========================================================================
-  const firebaseConfig = {
-  apiKey: "AIzaSyBxWs0Vvt_wX9xKAqbp6xDhnqS6oA6M8Ak",
-  authDomain: "change-gift2026.firebaseapp.com",
-  databaseURL: "https://change-gift2026-default-rtdb.firebaseio.com",
-  projectId: "change-gift2026",
-  storageBucket: "change-gift2026.firebasestorage.app",
-  messagingSenderId: "948660328425",
-  appId: "1:948660328425:web:5afab26c6f806706e41d78",
-  measurementId: "G-D4Q2ZJCDCJ"
-};
+    // Firebase 設定（已套用 change-gift2026）
+    const firebaseConfig = {
+      apiKey: "AIzaSyBxWs0Vvt_wX9xKAqbp6xDhnqS6oA6M8Ak",
+      authDomain: "change-gift2026.firebaseapp.com",
+      databaseURL: "https://change-gift2026-default-rtdb.firebaseio.com",
+      projectId: "change-gift2026",
+      storageBucket: "change-gift2026.firebasestorage.app",
+      messagingSenderId: "948660328425",
+      appId: "1:948660328425:web:5afab26c6f806706e41d78",
+      measurementId: "G-D4Q2ZJCDCJ"
+    };
 
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
@@ -320,7 +338,7 @@
       game: {
         status: "idle", // idle | counting | revealed | no_hint | finished
         orderList: [],
-        assignedHints: {}, // { [participantId]: hintText }
+        assignedHints: {},
         currentIndex: 0,
         countdownEndAt: 0
       }
@@ -336,7 +354,7 @@
           statusBar.textContent = "🟢 已即時連線至 Firebase 資料庫";
           statusBar.classList.remove("error");
         } else {
-          statusBar.textContent = "🔴 尚未連線（請確認 firebaseConfig 設定）";
+          statusBar.textContent = "🔴 尚未連線（請檢查網路或 Firebase 規則）";
           statusBar.classList.add("error");
         }
       });
@@ -361,9 +379,27 @@
         };
         appState.game.assignedHints = appState.game.assignedHints || {};
         renderAll();
+      }, (err) => {
+        console.error("Firebase 讀取失敗：", err);
+        statusBar.textContent = "🔴 讀取失敗：" + (err.message || err.code);
+        statusBar.classList.add("error");
       });
 
       setInterval(updateTimerTick, 250);
+    }
+
+    function saveWithFeedback(target, isRootUpdate, successMsg, onSuccess) {
+      const done = (err) => {
+        if (err) {
+          console.error("Firebase 寫入失敗：", err);
+          alert("寫入失敗：" + (err.message || err.code || err));
+          return;
+        }
+        if (typeof onSuccess === "function") onSuccess();
+        if (successMsg) alert(successMsg);
+      };
+      if (isRootUpdate) roomRef.update(target, done);
+      else target.set(done);
     }
 
     // ==================== 主辦方：QR & 名單 & 匿名提示池 ====================
@@ -399,32 +435,45 @@
         present: true,
         hasGift: true,
         createdAt: Date.now()
+      }, (err) => {
+        if (err) {
+          console.error(err);
+          alert("新增人員失敗：" + (err.message || err.code));
+          return;
+        }
+        input.value = "";
+        input.focus();
       });
-      input.value = "";
-      input.focus();
     }
 
     function importBulkPeople() {
-      const lines = document.getElementById("bulkPeopleText").value
-        .split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-      if (!lines.length) return;
+      const textarea = document.getElementById("bulkPeopleText");
+      const lines = textarea.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      if (!lines.length) { alert("請先貼上至少一位姓名！"); return; }
       const updates = {};
       lines.forEach((name, idx) => {
         const id = `p_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 5)}`;
-        updates[`participants/${id}`] = { id, name, present: true, hasGift: true, createdAt: Date.now() + idx };
+        updates[`participants/${id}`] = {
+          id, name, present: true, hasGift: true, createdAt: Date.now() + idx
+        };
       });
-      roomRef.update(updates);
-      document.getElementById("bulkPeopleText").value = "";
-      document.getElementById("bulkPeopleBox").classList.add("hidden");
+      saveWithFeedback(updates, true, `已匯入 ${lines.length} 位人員`, () => {
+        textarea.value = "";
+        document.getElementById("bulkPeopleBox").classList.add("hidden");
+      });
     }
 
     function updateParticipant(id, field, value) {
-      roomRef.child(`participants/${id}/${field}`).set(value);
+      roomRef.child(`participants/${id}/${field}`).set(value, (err) => {
+        if (err) alert("更新失敗：" + (err.message || err.code));
+      });
     }
 
     function deleteParticipant(id) {
       if (confirm("確定要刪除此人員嗎？")) {
-        roomRef.child(`participants/${id}`).remove();
+        roomRef.child(`participants/${id}`).remove((err) => {
+          if (err) alert("刪除失敗：" + (err.message || err.code));
+        });
       }
     }
 
@@ -434,43 +483,53 @@
       if (!text) { alert("請輸入匿名提示！"); return; }
       const id = "h_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
       roomRef.child(`hints/${id}`).set({
-        id,
-        text,
-        used: false,
-        createdAt: Date.now()
+        id, text, used: false, createdAt: Date.now()
+      }, (err) => {
+        if (err) {
+          console.error(err);
+          alert("新增提示失敗：" + (err.message || err.code));
+          return;
+        }
+        input.value = "";
+        input.focus();
       });
-      input.value = "";
-      input.focus();
     }
 
     function importBulkHints() {
-      const lines = document.getElementById("bulkHintsText").value
-        .split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-      if (!lines.length) return;
+      const textarea = document.getElementById("bulkHintsText");
+      const lines = textarea.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      if (!lines.length) { alert("請先貼上至少一則匿名提示！"); return; }
       const updates = {};
       lines.forEach((text, idx) => {
         const id = `h_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 5)}`;
-        updates[`hints/${id}`] = { id, text, used: false, createdAt: Date.now() + idx };
+        updates[`hints/${id}`] = {
+          id, text, used: false, createdAt: Date.now() + idx
+        };
       });
-      roomRef.update(updates);
-      document.getElementById("bulkHintsText").value = "";
-      document.getElementById("bulkHintsBox").classList.add("hidden");
+      saveWithFeedback(updates, true, `已匯入 ${lines.length} 則匿名提示`, () => {
+        textarea.value = "";
+        document.getElementById("bulkHintsBox").classList.add("hidden");
+      });
     }
 
     function updateHint(id, text) {
-      roomRef.child(`hints/${id}/text`).set(text);
+      roomRef.child(`hints/${id}/text`).set(text, (err) => {
+        if (err) alert("更新失敗：" + (err.message || err.code));
+      });
     }
 
     function deleteHint(id) {
       if (confirm("確定要刪除此匿名提示嗎？")) {
-        roomRef.child(`hints/${id}`).remove();
+        roomRef.child(`hints/${id}`).remove((err) => {
+          if (err) alert("刪除失敗：" + (err.message || err.code));
+        });
       }
     }
 
     function resetHintUsage() {
       const updates = {};
       appState.hints.forEach(h => { updates[`hints/${h.id}/used`] = false; });
-      roomRef.update(updates);
+      saveWithFeedback(updates, true, "已清除所有提示的已抽標記");
     }
 
     // ==================== 遊戲流程控制 ====================
@@ -490,34 +549,35 @@
       }
 
       const orderList = shuffleArray(appState.participants.map(p => p.id));
-      // 從匿名提示池隨機抽配給每位參與者（若提示少於人數，超出部分為空）
-      const shuffledHints = shuffleArray(appState.hints.map(h => h.text));
+      const shuffledHintObjs = shuffleArray(appState.hints.filter(h => (h.text || "").trim() !== ""));
+
       const assignedHints = {};
       const hintUpdates = {};
 
       appState.hints.forEach(h => { hintUpdates[`hints/${h.id}/used`] = false; });
 
       orderList.forEach((pid, idx) => {
-        const hintText = (shuffledHints[idx] || "").trim();
-        assignedHints[pid] = hintText;
-        if (hintText && appState.hints[idx]) {
-          const matched = appState.hints.find(h => h.text === hintText && !hintUpdates[`hints/${h.id}/used`]);
-          if (matched) hintUpdates[`hints/${matched.id}/used`] = true;
+        const picked = shuffledHintObjs[idx];
+        if (picked) {
+          assignedHints[pid] = picked.text.trim();
+          hintUpdates[`hints/${picked.id}/used`] = true;
+        } else {
+          assignedHints[pid] = "";
         }
       });
 
-      roomRef.update(hintUpdates);
+      roomRef.update(hintUpdates, (err) => {
+        if (err) console.error("更新提示狀態失敗：", err);
+      });
+      document.getElementById("configSection").classList.add("hidden");
+
       buildAndSaveTurn(orderList, assignedHints, 0);
     }
 
     function buildAndSaveTurn(orderList, assignedHints, index) {
       if (index >= orderList.length) {
         roomRef.child("game").set({
-          status: "finished",
-          orderList,
-          assignedHints,
-          currentIndex: index,
-          countdownEndAt: 0
+          status: "finished", orderList, assignedHints, currentIndex: index, countdownEndAt: 0
         });
         return;
       }
@@ -538,11 +598,7 @@
       }
 
       roomRef.child("game").set({
-        status,
-        orderList,
-        assignedHints,
-        currentIndex: index,
-        countdownEndAt
+        status, orderList, assignedHints, currentIndex: index, countdownEndAt
       });
     }
 
@@ -557,12 +613,9 @@
 
     function resetGameRound() {
       if (!confirm("確定要重置目前回合嗎？（人員與匿名提示池會保留）")) return;
+      document.getElementById("configSection").classList.remove("hidden");
       roomRef.child("game").set({
-        status: "idle",
-        orderList: [],
-        assignedHints: {},
-        currentIndex: 0,
-        countdownEndAt: 0
+        status: "idle", orderList: [], assignedHints: {}, currentIndex: 0, countdownEndAt: 0
       });
     }
 
@@ -592,7 +645,6 @@
       const orderList = game.orderList || [];
       const assignedHints = game.assignedHints || {};
 
-      // 統計
       const presentCount = participants.filter(p => p.present).length;
       const giftCount = participants.filter(p => p.hasGift).length;
       document.getElementById("participantStats").textContent =
@@ -603,7 +655,6 @@
         `（共 ${hints.length} 則｜已抽配 ${usedCount}）`;
 
       if (!isEditingInput) {
-        // 名單表格
         const sortedPeople = participants.slice().sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
         const pBody = document.getElementById("participantTableBody");
         pBody.innerHTML = "";
@@ -620,7 +671,6 @@
           pBody.appendChild(tr);
         });
 
-        // 匿名提示池表格
         const sortedHints = hints.slice().sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
         const hBody = document.getElementById("hintTableBody");
         hBody.innerHTML = "";
@@ -636,7 +686,6 @@
         });
       }
 
-      // 主舞台
       const stageIdle = document.getElementById("stageIdle");
       const stageActive = document.getElementById("stageActive");
       const stageFinished = document.getElementById("stageFinished");
@@ -737,7 +786,7 @@
         }
       } else {
         if (game.status === "counting") {
-          statusBox.textContent = `⏳ 輪到「${currPerson?.name || ''}」優先答題中，請準備搶答！`;
+          statusBox.textContent = `⏳ 輪到「${currPerson?.name || ''}」優先答題中，大家準備搶提示！`;
           timerBox.classList.remove("hidden");
         } else if (game.status === "revealed") {
           statusBox.textContent = `🔥 快看大螢幕搶答！（本回合抽取人：${currPerson?.name || ''}）`;
