@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>交換禮物｜順序抽籤與限時提示</title>
+  <!-- 引入 QRCode.js 用於產生現場掃碼 QR Code -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --accent: #f59e0b;
+      --danger: #ef4444;
+      --success: #10b981;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    header h1 {
+      font-size: 1.5rem;
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: rgba(59, 130, 246, 0.2);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+    }
+    .badge.host {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    }
+    h2 {
+      font-size: 1.15rem;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    label {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    textarea, input[type="text"], select {
+      width: 100%;
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 1rem;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    textarea:focus, input:focus, select:focus {
+      border-color: var(--primary);
+    }
+    .btn {
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, opacity 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-accent { background: var(--accent); color: #0f172a; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-success { background: var(--success); color: #0f172a; }
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn-row .btn { flex: 1; min-width: 140px; }
+    .order-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .player-chip {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+      font-size: 0.95rem;
+    }
+    .player-chip.active {
+      border-color: var(--accent);
+      background: rgba(245, 158, 11, 0.15);
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.25);
+    }
+    .player-chip.done {
+      opacity: 0.5;
+    }
+    .player-chip .num {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .player-chip.active .num { color: var(--accent); }
+    .timer-box {
+      text-align: center;
+      padding: 20px 12px;
+      border-radius: 14px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .timer-num {
+      font-size: 3rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 2px;
+      color: var(--accent);
+    }
+    .timer-num.public { color: var(--primary); }
+    .timer-num.ready { color: var(--success); }
+    .hint-box {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(16, 185, 129, 0.1));
+      border: 2px dashed var(--primary);
+      border-radius: 14px;
+      padding: 22px 16px;
+      text-align: center;
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin: 14px 0;
+      word-break: break-word;
+    }
+    .hint-box.locked {
+      border-color: var(--muted);
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--muted);
+    }
+    .buzz-alert {
+      background: rgba(239, 68, 68, 0.2);
+      border: 2px solid var(--danger);
+      color: #fca5a5;
+      padding: 12px;
+      border-radius: 12px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      margin-bottom: 14px;
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+    }
+    #qrcode-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 16px;
+      background: #fff;
+      border-radius: 14px;
+      margin: 12px auto;
+      width: fit-content;
+    }
+    .hidden { display: none !important; }
+    .small-note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 8px;
+    }
+    .mode-switch {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 10px;
+    }
+    .mode-switch button {
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .mode-switch button.active {
+      background: var(--card-hover);
+      color: var(--text);
+      border-color: var(--primary);
+    }
+    .big-buzz-btn {
+      padding: 22px;
+      font-size: 1.4rem;
+      letter-spacing: 2px;
+      box-shadow: 0 0 24px rgba(239, 68, 68, 0.5);
+    }
+    .status-banner {
+      text-align: center;
+      font-size: 0.9rem;
+      padding: 8px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      background: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+    }
+    .status-banner.local {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fcd34d;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🎁 交換禮物｜順序與限時提示</h1>
+      <span id="roleBadge" class="badge">玩家模式</span>
+      <div class="mode-switch">
+        <button id="btnSwitchPlayer" onclick="switchRole('player')">我是玩家</button>
+        <button id="btnSwitchHost" onclick="switchRole('host')">我是主辦人</button>
+      </div>
+    </header>
+
+    <div id="syncBanner" class="status-banner local">
+      目前為「本機測試模式」（尚未填入 Firebase 設定，僅同步同裝置分頁）
+    </div>
+
+    <!-- 主辦人：QR Code 分享區 -->
+    <div id="hostQrCard" class="card hidden">
+      <h2>
+        <span>📱 現場玩家掃碼加入</span>
+        <button class="btn-outline" style="width:auto;padding:6px 12px;font-size:0.8rem;" onclick="toggleQr()">收合 / 展開</button>
+      </h2>
+      <div id="qrBody">
+        <p class="small-note" style="margin-bottom:8px;">將此畫面投影或給大家掃描，手機就會直接進入玩家畫面：</p>
+        <div id="qrcode-container"></div>
+        <p id="joinUrlText" class="small-note" style="word-break:break-all;color:#60a5fa;"></p>
+      </div>
+    </div>
+
+    <!-- 主辦人：設定名單與提示庫 -->
+    <div id="hostSetupCard" class="card hidden">
+      <h2>1. 設定人員名單與提示庫</h2>
+      <label for="playersInput">參加人員（一行一個名字）</label>
+      <textarea id="playersInput" rows="4" placeholder="例如：&#10;小明&#10;小華&#10;阿美&#10;志強"></textarea>
+
+      <label for="hintsInput">提示庫（一行一則提示）</label>
+      <textarea id="hintsInput" rows="4" placeholder="例如：&#10;插電才能用，但不是吹風機&#10;冬天每天早上都會用到的東西&#10;超過 500 元但體積小於一本書&#10;很多人出門旅遊一定會帶它"></textarea>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="drawOrder()">🎲 隨機抽取順序並給編號</button>
+        <button class="btn btn-outline" onclick="resetAll()">↺ 全部重置</button>
+      </div>
+      <p class="small-note">按「隨機抽取順序」後，全場手機會立即同步看到大家的編號。</p>
+    </div>
+
+    <!-- 玩家：綁定自己的名字 -->
+    <div id="playerBindCard" class="card hidden">
+      <h2>選擇你的名字</h2>
+      <p class="small-note" style="text-align:left;margin-bottom:10px;">主辦人抽出順序後，請在下方選擇你自己的名字：</p>
+      <select id="playerSelect" onchange="bindPlayer(this.value)">
+        <option value="">-- 請選擇你是誰 --</option>
+      </select>
+      <div id="myOrderDisplay" class="hidden" style="text-align:center;margin-top:8px;font-size:1.1rem;font-weight:700;color:var(--accent);"></div>
+    </div>
+
+    <!-- 共用：目前順序表 -->
+    <div id="orderListCard" class="card hidden">
+      <h2>
+        <span>📋 抽籤順序表</span>
+        <span id="progressText" style="font-size:0.85rem;color:var(--muted);"></span>
+      </h2>
+      <div id="orderGrid" class="order-grid"></div>
+    </div>
+
+    <!-- 共用：目前回合操作與顯示區 -->
+    <div id="gameCard" class="card hidden">
+      <h2 id="turnTitle">目前回合</h2>
+
+      <div id="buzzAlert" class="buzz-alert hidden"></div>
+
+      <!-- 倒數計時器 -->
+      <div id="timerBox" class="timer-box hidden">
+        <div id="timerLabel" style="font-size:0.9rem;color:var(--muted);margin-bottom:4px;">距離提示公開</div>
+        <div id="timerNum" class="timer-num">15</div>
+      </div>
+
+      <!-- 提示內容區 -->
+      <div id="hintBox" class="hint-box hidden"></div>
+
+      <!-- 玩家操作：輪到自己時顯示 -->
+      <div id="playerActions" class="hidden">
+        <button id="btnDrawHint" class="btn btn-accent hidden" onclick="drawHint()">✨ 抽取我的提示</button>
+        <button id="btnBuzz" class="btn btn-danger big-buzz-btn hidden" onclick="triggerBuzz()">🚨 搶答！</button>
+        <button id="btnNextPlayer" class="btn btn-success hidden" onclick="nextTurn()">➡️ 換下一位抽取提示</button>
+      </div>
+
+      <!-- 主辦人操作：隨時可控場 -->
+      <div id="hostActions" class="btn-row hidden" style="margin-top:14px;">
+        <button id="hostBtnForceReveal" class="btn btn-outline hidden" onclick="forceReveal()">提前公開提示</button>
+        <button id="hostBtnNext" class="btn btn-success hidden" onclick="nextTurn()">➡️ 下一位（主辦控場）</button>
+      </div>
+
+      <p id="waitHintText" class="small-note hidden"></p>
+    </div>
+
+    <!-- 全部結束 -->
+    <div id="finishedCard" class="card hidden" style="text-align:center;">
+      <h2 style="justify-content:center;font-size:1.4rem;">🎉 全數抽取完畢！</h2>
+      <p style="color:var(--muted);margin:10px 0 18px;">大家都完成交換禮物提示回合了。</p>
+      <button id="hostBtnRestart" class="btn btn-primary hidden" onclick="resetAll()">再玩一場</button>
+    </div>
+  </div>
+
+  <!-- Firebase Compat SDK (填入下方 firebaseConfig 後自動啟用跨手機即時同步) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    // =========================================================================
+    // 【重要】跨手機即時同步設定（上傳到 GitHub Pages 前填入你的 Firebase 設定）
+    // 若留空，會自動使用 localStorage（僅限同一台裝置的多個分頁測試流程）
+    // =========================================================================
+    const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBxWs0Vvt_wX9xKAqbp6xDhnqS6oA6M8Ak",
+  authDomain: "change-gift2026.firebaseapp.com",
+  databaseURL: "https://change-gift2026-default-rtdb.firebaseio.com",
+  projectId: "change-gift2026",
+  storageBucket: "change-gift2026.firebasestorage.app",
+  messagingSenderId: "948660328425",
+  appId: "1:948660328425:web:5afab26c6f806706e41d78",
+  measurementId: "G-D4Q2ZJCDCJ"
+};
+
+    const ROOM_ID = new URLSearchParams(window.location.search).get("room") || "GIFT2026";
+    const PRIVATE_SECONDS = 15;   // 前 15 秒僅抽取者可見 & 顯示搶答鍵
+    const TOTAL_SECONDS = 120;    // 2 分鐘後顯示下一位按鍵
+
+    let db = null;
+    let useFirebase = false;
+    let role = new URLSearchParams(window.location.search).get("role") === "host" ? "host" : "player";
+    let myOrder = Number(localStorage.getItem(`gift_myOrder_${ROOM_ID}`)) || null;
+    let tickInterval = null;
+    let qrGenerated = false;
+
+    const DEFAULT_STATE = {
+      phase: "SETUP",        // SETUP | WAITING_DRAW | ACTIVE_TURN | FINISHED
+      players: [],           // [{ order: 1, name: "小明" }]
+      hints: [],             // [{ id: "h_1", text: "...", used: false }]
+      currentOrder: 1,
+      turnStartedAt: null,   // timestamp (ms)
+      currentHint: null,     // { id, text }
+      buzzedBy: null,        // player name or null
+      forceRevealed: false
+    };
+
+    let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+
+    // 初始化 Firebase 或降級為 LocalStorage
+    function initSync() {
+      const hasConfig = Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.databaseURL);
+      const banner = document.getElementById("syncBanner");
+      if (hasConfig && window.firebase) {
+        try {
+          firebase.initializeApp(FIREBASE_CONFIG);
+          db = firebase.database().ref("rooms/" + ROOM_ID);
+          useFirebase = true;
+          banner.className = "status-banner";
+          banner.textContent = `已連線至即時房間：${ROOM_ID}（全場手機同步中）`;
+          db.on("value", (snap) => {
+            const val = snap.val();
+            state = val ? { ...DEFAULT_STATE, ...val } : JSON.parse(JSON.stringify(DEFAULT_STATE));
+            if (!Array.isArray(state.players)) state.players = [];
+            if (!Array.isArray(state.hints)) state.hints = [];
+            render();
+          });
+        } catch (e) {
+          console.error("Firebase init failed:", e);
+          setupLocalSync();
+        }
+      } else {
+        setupLocalSync();
+      }
+    }
+
+    function setupLocalSync() {
+      useFirebase = false;
+      const saved = localStorage.getItem(`gift_state_${ROOM_ID}`);
+      if (saved) {
+        try { state = { ...DEFAULT_STATE, ...JSON.parse(saved) }; } catch {}
+      }
+      window.addEventListener("storage", (e) => {
+        if (e.key === `gift_state_${ROOM_ID}` && e.newValue) {
+          state = { ...DEFAULT_STATE, ...JSON.parse(e.newValue) };
+          render();
+        }
+      });
+      render();
+    }
+
+    function saveState(newState) {
+      state = newState;
+      if (useFirebase && db) {
+        db.set(state);
+      } else {
+        localStorage.setItem(`gift_state_${ROOM_ID}`, JSON.stringify(state));
+        render();
+      }
+    }
+
+    // 切換主辦人 / 玩家視角
+    function switchRole(newRole) {
+      role = newRole;
+      const url = new URL(window.location.href);
+      url.searchParams.set("role", newRole);
+      window.history.replaceState({}, "", url);
+      render();
+    }
+
+    function generateQR() {
+      if (qrGenerated) return;
+      const base = window.location.href.split("?")[0];
+      const joinUrl = `${base}?room=${encodeURIComponent(ROOM_ID)}`;
+      const container = document.getElementById("qrcode-container");
+      container.innerHTML = "";
+      new QRCode(container, {
+        text: joinUrl,
+        width: 180,
+        height: 180,
+        colorDark: "#0f172a",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+      document.getElementById("joinUrlText").textContent = joinUrl;
+      qrGenerated = true;
+    }
+
+    function toggleQr() {
+      document.getElementById("qrBody").classList.toggle("hidden");
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // 步驟 1：抽取順序並給編號
+    function drawOrder() {
+      const rawPlayers = document.getElementById("playersInput").value
+        .split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      const rawHints = document.getElementById("hintsInput").value
+        .split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+
+      if (rawPlayers.length < 1) {
+        alert("請至少輸入一位參加人員！");
+        return;
+      }
+      if (rawHints.length < 1) {
+        alert("請至少輸入一則提示！");
+        return;
+      }
+
+      const shuffledPlayers = shuffle(rawPlayers).map((name, idx) => ({
+        order: idx + 1,
+        name
+      }));
+      const hints = rawHints.map((text, idx) => ({
+        id: `h_${idx + 1}`,
+        text,
+        used: false
+      }));
+
+      saveState({
+        phase: "WAITING_DRAW",
+        players: shuffledPlayers,
+        hints,
+        currentOrder: 1,
+        turnStartedAt: null,
+        currentHint: null,
+        buzzedBy: null,
+        forceRevealed: false
+      });
+    }
+
+    // 玩家綁定自己的名字與編號
+    function bindPlayer(orderVal) {
+      myOrder = orderVal ? Number(orderVal) : null;
+      if (myOrder) {
+        localStorage.setItem(`gift_myOrder_${ROOM_ID}`, String(myOrder));
+      } else {
+        localStorage.removeItem(`gift_myOrder_${ROOM_ID}`);
+      }
+      render();
+    }
+
+    // 步驟 2：輪到自己時隨機抽取提示，啟動 15 秒私密期 & 2 分鐘倒數
+    function drawHint() {
+      const available = state.hints.filter(h => !h.used);
+      if (available.length === 0) {
+        alert("提示庫已經抽完囉！請主辦人補充提示。");
+        return;
+      }
+      const picked = available[Math.floor(Math.random() * available.length)];
+      const updatedHints = state.hints.map(h =>
+        h.id === picked.id ? { ...h, used: true } : h
+      );
+      saveState({
+        ...state,
+        phase: "ACTIVE_TURN",
+        hints: updatedHints,
+        turnStartedAt: Date.now(),
+        currentHint: { id: picked.id, text: picked.text },
+        buzzedBy: null,
+        forceRevealed: false
+      });
+    }
+
+    // 前 15 秒搶答
+    function triggerBuzz() {
+      const currentPlayer = state.players.find(p => p.order === state.currentOrder);
+      if (!currentPlayer || state.buzzedBy) return;
+      saveState({
+        ...state,
+        buzzedBy: `${currentPlayer.order} 號 ${currentPlayer.name}`
+      });
+    }
+
+    function forceReveal() {
+      saveState({ ...state, forceRevealed: true });
+    }
+
+    // 步驟 3：換下一位
+    function nextTurn() {
+      const nextOrder = state.currentOrder + 1;
+      if (nextOrder > state.players.length) {
+        saveState({
+          ...state,
+          phase: "FINISHED",
+          turnStartedAt: null,
+          currentHint: null,
+          buzzedBy: null,
+          forceRevealed: false
+        });
+      } else {
+        saveState({
+          ...state,
+          phase: "WAITING_DRAW",
+          currentOrder: nextOrder,
+          turnStartedAt: null,
+          currentHint: null,
+          buzzedBy: null,
+          forceRevealed: false
+        });
+      }
+    }
+
+    function resetAll() {
+      if (!confirm("確定要清空所有順序與紀錄並重新開始嗎？")) return;
+      myOrder = null;
+      localStorage.removeItem(`gift_myOrder_${ROOM_ID}`);
+      saveState(JSON.parse(JSON.stringify(DEFAULT_STATE)));
+    }
+
+    function formatMMSS(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${m}:${String(r).padStart(2, "0")}`;
+    }
+
+    function render() {
+      const isHost = role === "host";
+
+      // 角色標籤
+      const badge = document.getElementById("roleBadge");
+      badge.textContent = isHost ? "主辦人控場模式" : "玩家模式";
+      badge.className = isHost ? "badge host" : "badge";
+      document.getElementById("btnSwitchHost").classList.toggle("active", isHost);
+      document.getElementById("btnSwitchPlayer").classList.toggle("active", !isHost);
+
+      // 主辦人 QR Code 與設定區
+      document.getElementById("hostQrCard").classList.toggle("hidden", !isHost);
+      if (isHost) generateQR();
+      document.getElementById("hostSetupCard").classList.toggle("hidden", !(isHost && state.phase === "SETUP"));
+
+      // 玩家綁定區
+      const showBind = !isHost && state.players.length > 0 && state.phase !== "FINISHED";
+      document.getElementById("playerBindCard").classList.toggle("hidden", !showBind);
+      if (showBind) {
+        const sel = document.getElementById("playerSelect");
+        const prev = sel.value;
+        sel.innerHTML = `<option value="">-- 請選擇你是誰 --</option>` +
+          state.players.map(p => `<option value="${p.order}">${p.order} 號 - ${p.name}</option>`).join("");
+        if (myOrder && state.players.some(p => p.order === myOrder)) {
+          sel.value = String(myOrder);
+        } else if (prev) {
+          sel.value = prev;
+        }
+        const myObj = state.players.find(p => p.order === myOrder);
+        const myDisplay = document.getElementById("myOrderDisplay");
+        if (myObj) {
+          myDisplay.classList.remove("hidden");
+          myDisplay.textContent = `你的抽籤編號是：第 ${myObj.order} 號（${myObj.name}）`;
+        } else {
+          myDisplay.classList.add("hidden");
+        }
+      }
+
+      // 順序表
+      const showOrder = state.players.length > 0;
+      document.getElementById("orderListCard").classList.toggle("hidden", !showOrder);
+      if (showOrder) {
+        document.getElementById("progressText").textContent =
+          state.phase === "FINISHED" ? "全部完成" : `目前：第 ${state.currentOrder} / ${state.players.length} 位`;
+        document.getElementById("orderGrid").innerHTML = state.players.map(p => {
+          let cls = "player-chip";
+          if (state.phase === "FINISHED" || p.order < state.currentOrder) cls += " done";
+          else if (p.order === state.currentOrder) cls += " active";
+          return `<div class="${cls}"><span class="num">#${p.order}</span>${p.name}</div>`;
+        }).join("");
+      }
+
+      // 結束畫面
+      document.getElementById("finishedCard").classList.toggle("hidden", state.phase !== "FINISHED");
+      document.getElementById("hostBtnRestart").classList.toggle("hidden", !isHost);
+
+      // 遊戲回合畫面
+      const showGame = state.phase === "WAITING_DRAW" || state.phase === "ACTIVE_TURN";
+      document.getElementById("gameCard").classList.toggle("hidden", !showGame);
+
+      if (showGame) {
+        updateTurnUI();
+        if (!tickInterval) tickInterval = setInterval(updateTurnUI, 250);
+      } else if (tickInterval) {
+        clearInterval(tickInterval);
+        tickInterval = null;
+      }
+    }
+
+    function updateTurnUI() {
+      if (state.phase !== "WAITING_DRAW" && state.phase !== "ACTIVE_TURN") return;
+      const isHost = role === "host";
+      const curPlayer = state.players.find(p => p.order === state.currentOrder);
+      const isMyTurn = !isHost && myOrder === state.currentOrder;
+
+      document.getElementById("turnTitle").textContent =
+        curPlayer ? `輪到：第 ${curPlayer.order} 號 ${curPlayer.name}` : "等待開始";
+
+      const buzzAlert = document.getElementById("buzzAlert");
+      if (state.buzzedBy) {
+        buzzAlert.classList.remove("hidden");
+        buzzAlert.textContent = `🚨 ${state.buzzedBy} 已按下搶答！`;
+      } else {
+        buzzAlert.classList.add("hidden");
+      }
+
+      const timerBox = document.getElementById("timerBox");
+      const timerLabel = document.getElementById("timerLabel");
+      const timerNum = document.getElementById("timerNum");
+      const hintBox = document.getElementById("hintBox");
+      const playerActions = document.getElementById("playerActions");
+      const btnDrawHint = document.getElementById("btnDrawHint");
+      const btnBuzz = document.getElementById("btnBuzz");
+      const btnNextPlayer = document.getElementById("btnNextPlayer");
+      const hostActions = document.getElementById("hostActions");
+      const hostBtnForceReveal = document.getElementById("hostBtnForceReveal");
+      const hostBtnNext = document.getElementById("hostBtnNext");
+      const waitHintText = document.getElementById("waitHintText");
+
+      // 預設先隱藏
+      btnDrawHint.classList.add("hidden");
+      btnBuzz.classList.add("hidden");
+      btnNextPlayer.classList.add("hidden");
+      hostBtnForceReveal.classList.add("hidden");
+      hostBtnNext.classList.add("hidden");
+      waitHintText.classList.add("hidden");
+
+      playerActions.classList.toggle("hidden", isHost);
+      hostActions.classList.toggle("hidden", !isHost);
+
+      if (state.phase === "WAITING_DRAW") {
+        timerBox.classList.add("hidden");
+        hintBox.classList.add("hidden");
+        if (isMyTurn) {
+          btnDrawHint.classList.remove("hidden");
+        } else {
+          waitHintText.classList.remove("hidden");
+          waitHintText.textContent = `等待 ${curPlayer ? curPlayer.name : "該編號玩家"} 按下抽取提示...`;
+        }
+        return;
+      }
+
+      // ACTIVE_TURN：依時間戳記計算經過秒數
+      const elapsed = Math.max(0, (Date.now() - (state.turnStartedAt || Date.now())) / 1000);
+      const isPrivatePhase = elapsed < PRIVATE_SECONDS && !state.forceRevealed;
+      const isNextReady = elapsed >= TOTAL_SECONDS;
+
+      timerBox.classList.remove("hidden");
+      hintBox.classList.remove("hidden");
+
+      if (isPrivatePhase) {
+        const remainPrivate = Math.ceil(PRIVATE_SECONDS - elapsed);
+        timerLabel.textContent = "前 15 秒私密期｜距離公開提示還剩";
+        timerNum.textContent = `${remainPrivate}s`;
+        timerNum.className = "timer-num";
+
+        if (isMyTurn) {
+          hintBox.className = "hint-box";
+          hintBox.textContent = `🤫 ${state.currentHint.text}`;
+          if (!state.buzzedBy) btnBuzz.classList.remove("hidden");
+        } else {
+          hintBox.className = "hint-box locked";
+          hintBox.textContent = `🔒 提示保密中（${remainPrivate} 秒後全員公開）`;
+        }
+
+        if (isHost) hostBtnForceReveal.classList.remove("hidden");
+      } else if (!isNextReady) {
+        const remainTotal = Math.ceil(TOTAL_SECONDS - elapsed);
+        timerLabel.textContent = "提示已公開｜距離可換下一位還剩";
+        timerNum.textContent = formatMMSS(remainTotal);
+        timerNum.className = "timer-num public";
+
+        hintBox.className = "hint-box";
+        hintBox.textContent = state.currentHint.text;
+
+        if (isHost) hostBtnNext.classList.remove("hidden");
+      } else {
+        timerLabel.textContent = "時間到！可以換下一位囉";
+        timerNum.textContent = "0:00";
+        timerNum.className = "timer-num ready";
+
+        hintBox.className = "hint-box";
+        hintBox.textContent = state.currentHint.text;
+
+        if (isMyTurn) btnNextPlayer.classList.remove("hidden");
+        if (isHost) hostBtnNext.classList.remove("hidden");
+        if (!isMyTurn && !isHost) {
+          waitHintText.classList.remove("hidden");
+          waitHintText.textContent = "等待本回合玩家或主辦人按下「下一位」...";
+        }
+      }
+    }
+
+    initSync();
+  </script>
+</body>
+</html>
