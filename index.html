@@ -3,28 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
   <title>🎄 交換禮物即時互動系統（匿名提示版）</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
   <style>
     :root {
+      color-scheme: light;
       --bg: #fffaf0;
       --card: #ffffff;
       --text: #1f2937;
       --muted: #6b7280;
-      --primary: #15803d;   /* 聖誕松綠 */
-      --accent: #d97706;    /* 暖金 */
-      --danger: #dc2626;    /* 聖誕紅 */
-      --success: #059669;   /* 翠綠 */
-      --border: #f3e8d2;    /* 暖米邊框 */
+      --primary: #15803d;
+      --accent: #d97706;
+      --danger: #dc2626;
+      --success: #059669;
+      --border: #f3e8d2;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Microsoft JhengHei", sans-serif; }
     body {
       margin: 0; padding: 16px;
       color: var(--text);
       min-height: 100vh; display: flex; flex-direction: column; align-items: center;
-      /* 明亮聖誕漸層 + 淡淡雪花圓點 */
       background-color: #fffaf0;
       background-image:
         radial-gradient(rgba(220, 38, 38, 0.08) 1.5px, transparent 1.5px),
@@ -41,7 +42,9 @@
     }
     .status-bar.error { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
     .card {
-      background: var(--card); border: 1px solid var(--border);
+      background: var(--card) !important;
+      color: var(--text) !important;
+      border: 1px solid var(--border);
       border-radius: 18px; padding: 20px; margin-bottom: 16px;
       box-shadow: 0 10px 28px rgba(180, 83, 9, 0.08);
     }
@@ -62,7 +65,7 @@
     button.small { padding: 7px 11px; font-size: 13px; }
     input[type="text"], textarea, select {
       width: 100%; padding: 9px 12px; border-radius: 8px;
-      border: 1px solid #e5d5b5; background: #fffdf9; color: var(--text);
+      border: 1px solid #e5d5b5; background: #fffdf9 !important; color: var(--text) !important;
       font-size: 14px;
     }
     input[type="text"]:focus, textarea:focus, select:focus {
@@ -73,9 +76,10 @@
     input[type="checkbox"] {
       width: 19px; height: 19px; cursor: pointer; accent-color: var(--danger);
     }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; background: #ffffff; }
     th, td {
       padding: 9px 8px; border-bottom: 1px solid #f1e6d2; text-align: left; vertical-align: middle;
+      color: var(--text);
     }
     th { color: #78350f; font-size: 13px; background: #fef9ee; }
     .center { text-align: center; }
@@ -83,7 +87,7 @@
     /* 投影幕大看板（明亮聖誕卡片） */
     .stage-box {
       text-align: center; padding: 40px 20px; border-radius: 20px;
-      background: linear-gradient(135deg, #ffffff 0%, #fff7ed 60%, #fef2f2 100%);
+      background: linear-gradient(135deg, #ffffff 0%, #fff7ed 60%, #fef2f2 100%) !important;
       border: 3px solid #fca5a5;
       box-shadow: 0 14px 32px rgba(220, 38, 38, 0.12);
     }
@@ -153,9 +157,7 @@
           <div id="drawerStatusTag" class="badge badge-absent hidden">未到場（直接開放搶提示）</div>
 
           <div id="phaseCounting" class="hidden">
-            <div class="waiting-box">
-              🎯 優先答題中，大家準備搶提示！
-            </div>
+            <div class="waiting-box">🎯 優先答題中，大家準備搶提示！</div>
             <div class="timer-badge" id="hostTimer">15</div>
             <div>
               <button class="small accent" onclick="forceRevealHint()">⏭️ 提早公布提示搶答</button>
@@ -194,7 +196,6 @@
       <!-- 設定區：QR Code / 人員名單 / 匿名提示池 -->
       <div id="configSection">
         <div class="row">
-          <!-- QR Code -->
           <div class="col" style="max-width: 260px;">
             <div class="card" style="text-align: center;">
               <h3>📱 手機掃描加入</h3>
@@ -204,7 +205,6 @@
             </div>
           </div>
 
-          <!-- 人員名單 -->
           <div class="col">
             <div class="card">
               <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
@@ -240,15 +240,15 @@
           </div>
         </div>
 
-        <!-- 獨立匿名提示池 -->
         <div class="card">
           <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
             <div>
-              <h3 style="margin: 0;">🕵️ 匿名提示池（與人員分離，亂數抽配） <span class="stats" id="hintStats"></span></h3>
+              <h3 style="margin: 0;">🕵️ 匿名提示池（每回合隨機順序抽配） <span class="stats" id="hintStats"></span></h3>
             </div>
             <div style="display: flex; gap: 8px;">
               <button class="small" style="background:#6b7280;" onclick="toggleBulkBox('bulkHintsBox')">批次貼上提示</button>
-              <button class="small" style="background:#d97706;" onclick="resetHintUsage()">清除已抽標記</button>
+              <button class="small" style="background:#d97706;" onclick="reshuffleHintListOrder()">🔀 隨機打亂提示池</button>
+              <button class="small" style="background:#4b5563;" onclick="resetHintUsage()">清除已抽標記</button>
             </div>
           </div>
 
@@ -313,7 +313,6 @@
   </div>
 
   <script>
-    // Firebase 設定（已套用 change-gift2026）
     const firebaseConfig = {
       apiKey: "AIzaSyBxWs0Vvt_wX9xKAqbp6xDhnqS6oA6M8Ak",
       authDomain: "change-gift2026.firebaseapp.com",
@@ -336,9 +335,11 @@
       participants: [],
       hints: [],
       game: {
-        status: "idle", // idle | counting | revealed | no_hint | finished
+        status: "idle",
         orderList: [],
         assignedHints: {},
+        hintOrder: [],
+        configOpen: true,
         currentIndex: 0,
         countdownEndAt: 0
       }
@@ -370,14 +371,17 @@
         const val = snapshot.val() || {};
         appState.participants = val.participants ? Object.values(val.participants) : [];
         appState.hints = val.hints ? Object.values(val.hints) : [];
-        appState.game = val.game || {
+        appState.game = Object.assign({
           status: "idle",
           orderList: [],
           assignedHints: {},
+          hintOrder: [],
+          configOpen: true,
           currentIndex: 0,
           countdownEndAt: 0
-        };
+        }, val.game || {});
         appState.game.assignedHints = appState.game.assignedHints || {};
+        appState.game.hintOrder = appState.game.hintOrder || [];
         renderAll();
       }, (err) => {
         console.error("Firebase 讀取失敗：", err);
@@ -402,7 +406,16 @@
       else target.set(done);
     }
 
-    // ==================== 主辦方：QR & 名單 & 匿名提示池 ====================
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // ==================== 主辦方 ====================
     function renderQRCode() {
       const joinUrl = `${window.location.origin}${window.location.pathname}?mode=player`;
       document.getElementById("joinUrlText").textContent = joinUrl;
@@ -417,7 +430,8 @@
     }
 
     function toggleConfig() {
-      document.getElementById("configSection").classList.toggle("hidden");
+      const nextOpen = !(appState.game.configOpen !== false);
+      roomRef.child("game/configOpen").set(nextOpen);
     }
 
     function toggleBulkBox(id) {
@@ -430,17 +444,9 @@
       if (!name) { alert("請輸入姓名！"); return; }
       const id = "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
       roomRef.child(`participants/${id}`).set({
-        id,
-        name,
-        present: true,
-        hasGift: true,
-        createdAt: Date.now()
+        id, name, present: true, hasGift: true, createdAt: Date.now()
       }, (err) => {
-        if (err) {
-          console.error(err);
-          alert("新增人員失敗：" + (err.message || err.code));
-          return;
-        }
+        if (err) { alert("新增人員失敗：" + (err.message || err.code)); return; }
         input.value = "";
         input.focus();
       });
@@ -453,9 +459,7 @@
       const updates = {};
       lines.forEach((name, idx) => {
         const id = `p_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 5)}`;
-        updates[`participants/${id}`] = {
-          id, name, present: true, hasGift: true, createdAt: Date.now() + idx
-        };
+        updates[`participants/${id}`] = { id, name, present: true, hasGift: true, createdAt: Date.now() + idx };
       });
       saveWithFeedback(updates, true, `已匯入 ${lines.length} 位人員`, () => {
         textarea.value = "";
@@ -485,11 +489,7 @@
       roomRef.child(`hints/${id}`).set({
         id, text, used: false, createdAt: Date.now()
       }, (err) => {
-        if (err) {
-          console.error(err);
-          alert("新增提示失敗：" + (err.message || err.code));
-          return;
-        }
+        if (err) { alert("新增提示失敗：" + (err.message || err.code)); return; }
         input.value = "";
         input.focus();
       });
@@ -502,9 +502,7 @@
       const updates = {};
       lines.forEach((text, idx) => {
         const id = `h_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 5)}`;
-        updates[`hints/${id}`] = {
-          id, text, used: false, createdAt: Date.now() + idx
-        };
+        updates[`hints/${id}`] = { id, text, used: false, createdAt: Date.now() + idx };
       });
       saveWithFeedback(updates, true, `已匯入 ${lines.length} 則匿名提示`, () => {
         textarea.value = "";
@@ -526,6 +524,11 @@
       }
     }
 
+    function reshuffleHintListOrder() {
+      const shuffledIds = shuffleArray(appState.hints.map(h => h.id));
+      roomRef.child("game/hintOrder").set(shuffledIds);
+    }
+
     function resetHintUsage() {
       const updates = {};
       appState.hints.forEach(h => { updates[`hints/${h.id}/used`] = false; });
@@ -533,15 +536,6 @@
     }
 
     // ==================== 遊戲流程控制 ====================
-    function shuffleArray(arr) {
-      const copy = arr.slice();
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
-    }
-
     function shuffleAndStart() {
       if (appState.participants.length === 0) {
         alert("請先建立至少一位參與人員！");
@@ -549,11 +543,12 @@
       }
 
       const orderList = shuffleArray(appState.participants.map(p => p.id));
-      const shuffledHintObjs = shuffleArray(appState.hints.filter(h => (h.text || "").trim() !== ""));
+      const validHints = appState.hints.filter(h => (h.text || "").trim() !== "");
+      const shuffledHintObjs = shuffleArray(validHints);
+      const hintOrder = shuffleArray(appState.hints.map(h => h.id));
 
       const assignedHints = {};
       const hintUpdates = {};
-
       appState.hints.forEach(h => { hintUpdates[`hints/${h.id}/used`] = false; });
 
       orderList.forEach((pid, idx) => {
@@ -569,22 +564,39 @@
       roomRef.update(hintUpdates, (err) => {
         if (err) console.error("更新提示狀態失敗：", err);
       });
-      document.getElementById("configSection").classList.add("hidden");
 
-      buildAndSaveTurn(orderList, assignedHints, 0);
+      buildAndSaveTurn(orderList, assignedHints, hintOrder, 0, false);
     }
 
-    function buildAndSaveTurn(orderList, assignedHints, index) {
+    function buildAndSaveTurn(orderList, assignedHints, hintOrder, index, configOpen) {
       if (index >= orderList.length) {
         roomRef.child("game").set({
-          status: "finished", orderList, assignedHints, currentIndex: index, countdownEndAt: 0
+          status: "finished",
+          orderList,
+          assignedHints,
+          hintOrder: shuffleArray(hintOrder),
+          configOpen: false,
+          currentIndex: index,
+          countdownEndAt: 0
         });
         return;
       }
 
+      // 每回合重抽時，重新隨機打亂剩餘提示池順序與未抽配提示
+      const nextHintOrder = shuffleArray(appState.hints.map(h => h.id));
       const targetId = orderList[index];
       const person = appState.participants.find(p => p.id === targetId);
-      const hintText = (assignedHints[targetId] || "").trim();
+      let hintText = (assignedHints[targetId] || "").trim();
+
+      if (index > 0 && !hintText) {
+        const unused = appState.hints.filter(h => !h.used && (h.text || "").trim() !== "");
+        if (unused.length > 0) {
+          const picked = shuffleArray(unused)[0];
+          hintText = picked.text.trim();
+          assignedHints[targetId] = hintText;
+          roomRef.child(`hints/${picked.id}/used`).set(true);
+        }
+      }
 
       let status = "counting";
       let countdownEndAt = Date.now() + 15000;
@@ -598,7 +610,13 @@
       }
 
       roomRef.child("game").set({
-        status, orderList, assignedHints, currentIndex: index, countdownEndAt
+        status,
+        orderList,
+        assignedHints,
+        hintOrder: nextHintOrder,
+        configOpen,
+        currentIndex: index,
+        countdownEndAt
       });
     }
 
@@ -607,19 +625,24 @@
     }
 
     function nextTurn() {
-      const { orderList = [], assignedHints = {}, currentIndex = 0 } = appState.game;
-      buildAndSaveTurn(orderList, assignedHints, currentIndex + 1);
+      const { orderList = [], assignedHints = {}, hintOrder = [], currentIndex = 0 } = appState.game;
+      buildAndSaveTurn(orderList, Object.assign({}, assignedHints), hintOrder, currentIndex + 1, false);
     }
 
     function resetGameRound() {
       if (!confirm("確定要重置目前回合嗎？（人員與匿名提示池會保留）")) return;
-      document.getElementById("configSection").classList.remove("hidden");
       roomRef.child("game").set({
-        status: "idle", orderList: [], assignedHints: {}, currentIndex: 0, countdownEndAt: 0
+        status: "idle",
+        orderList: [],
+        assignedHints: {},
+        hintOrder: [],
+        configOpen: true,
+        currentIndex: 0,
+        countdownEndAt: 0
       });
     }
 
-    // ==================== 手機端：僅選角 ====================
+    // ==================== 手機端 ====================
     function confirmIdentity() {
       const sel = document.getElementById("identitySelect").value;
       if (!sel) { alert("請先選擇你的名字！"); return; }
@@ -644,6 +667,11 @@
       const { participants, hints, game } = appState;
       const orderList = game.orderList || [];
       const assignedHints = game.assignedHints || {};
+      const hintOrder = game.hintOrder || [];
+
+      // 依狀態決定是否隱藏設定區（開始後預設隱藏）
+      const shouldShowConfig = game.status === "idle" ? (game.configOpen !== false) : (game.configOpen === true);
+      document.getElementById("configSection").classList.toggle("hidden", !shouldShowConfig);
 
       const presentCount = participants.filter(p => p.present).length;
       const giftCount = participants.filter(p => p.hasGift).length;
@@ -671,7 +699,13 @@
           pBody.appendChild(tr);
         });
 
-        const sortedHints = hints.slice().sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        const rankMap = new Map(hintOrder.map((id, idx) => [id, idx]));
+        const sortedHints = hints.slice().sort((a, b) => {
+          const ra = rankMap.has(a.id) ? rankMap.get(a.id) : 999999;
+          const rb = rankMap.has(b.id) ? rankMap.get(b.id) : 999999;
+          if (ra !== rb) return ra - rb;
+          return (a.createdAt || 0) - (b.createdAt || 0);
+        });
         const hBody = document.getElementById("hintTableBody");
         hBody.innerHTML = "";
         sortedHints.forEach((h, i) => {
